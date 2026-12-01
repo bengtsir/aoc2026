@@ -13,40 +13,60 @@ namespace aoc2026
         {
             var data = File.ReadAllLines(@"data\day1.txt");
 
-            int count = 0;
+            long sum = 0;
 
+            var values = data.Select(v => Convert.ToInt64(v)).ToArray();
 
-            Console.WriteLine($"Answer is {count}");
+            var d = new Dictionary<long, long>();
+
+            foreach (var v in values)
+            {
+                if (!d.ContainsKey(v))
+                {
+                    d.Add(v, 1);
+                }
+                else
+                {
+                    d[v]++;
+                }
+            }
+
+            var l = d.Select(kv => new[] { kv.Key, kv.Value }).ToList();
+            l.Sort(static (a, b) => -a[1].CompareTo(b[1]));
+
+            sum = l[0][0] * l[1][0] * l[2][0];
+
+            Console.WriteLine($"Answer is {sum}");
         }
 
         public void Part2()
         {
             var data = File.ReadAllLines(@"data\day1.txt");
 
-            /*
-            data = new[]
+            long sum = 0;
+
+            var values = data.Select(v => Convert.ToInt64(v)).ToArray();
+
+            var d = new Dictionary<long, long>();
+
+            foreach (var v in values)
             {
-                "L99",
-                "R49", // 99 - 0
-                "R1", // 0 - 1
-                "R0", // 0 - 2
-                "L0", // 0 - 3
-                "R1", // 1 - 3
-                "L1", // 0 - 4
-                "R101", // 1 - 5
-                "R200", // 1 - 7
-                "L100", // 1 - 8
-                "L1", // 0 - 9
-                "R100", // 0 - 10
-                "L200", // 0 - 12
-                "R90", // 90 - 12
-                "L95", // 95 - 13
-            };
-            */
+                if (!d.ContainsKey(v))
+                {
+                    d.Add(v, 1);
+                }
+                else
+                {
+                    d[v]++;
+                }
+            }
 
-            int count = 0;
+            var l = d.Select(kv => new[] { kv.Key, kv.Value }).ToList();
+            l.Sort(static (a, b) => a[1].CompareTo(b[1]));
 
-            Console.WriteLine($"Answer is {count}");
+            sum = l[0][0] * l[1][0] * l[2][0];
+
+            Console.WriteLine($"Answer is {sum}");
         }
 
     }
