@@ -9,22 +9,62 @@ namespace aoc2026
 {
     internal class Day2
     {
-        public void Part1()
+        internal static Dictionary<char, int> PointValues = new()
+        {
+            { 'r', 0 },
+            { 'o', 1 },
+            { 'y', 2 },
+            { 'g', 3 },
+            { 'b', 4 },
+            { 'v', 5 },
+        };
+
+        internal static int Dist(char a, char b)
+        {
+            if (a == b) return 6;
+
+            return ((PointValues[b] + 6 - PointValues[a]) % 6);
+        }
+
+        public void Part1(string param = null)
         {
             var data = File.ReadAllLines(@"data\day2.txt");
 
             /*
-            data = new[]
+            var data = new[]
             {
-                "11-22,95-115,998-1012,1188511880-1188511890,222220-222224,1698522-1698528,446443-446449,38593856-38593862,565653-565659,824824821-824824827,2121212118-2121212124"
+                "obbvb",
+                "roygbv",
+                "vbgyor",
+                "vvvvvv"
             };
             */
+
+            if (param != null)
+            {
+                data = new[] { param };
+            }
 
 
             long sum = 0;
 
-
-            Console.WriteLine($"Answer is {sum}");
+            for (int row = 0; row < data.Length; row++)
+            {
+                sum = Dist('r', data[row][0]);
+                for (int i = 1; i < data[row].Length; i++)
+                {
+                    sum += Dist(data[row][i - 1], data[row][i]);
+                }
+                if (data[row].Length < 40)
+                {
+                    Console.WriteLine($"For row {data[row]}, answer is {sum}");
+                }
+                else
+                {
+                    Console.WriteLine($"Row: {data[row]}\nAnswer is {sum}");
+                }
+                sum = 0;
+            }
         }
 
         public void Part2()
@@ -32,18 +72,38 @@ namespace aoc2026
             var data = File.ReadAllLines(@"data\day2.txt");
 
             /*
-            data = new[]
+            var data = new[]
             {
-                "11-22,95-115,998-1012,1188511880-1188511890,222220-222224,1698522-1698528,446443-446449,38593856-38593862,565653-565659,824824821-824824827,2121212118-2121212124"
+                "rybryb",
+                "vrvbvg",
+                "groovyyoyo",
+                "roygbvroygbvroygbv"
             };
             */
 
-
             long sum = 0;
 
+            for (int row = 0; row < data.Length; row++)
+            {
+                var currentLetter = 'r';
+                var lettersLeft = new[] {'r','o','y','g','b','v'};
+                var pointList = data[row].ToList();
+                StringBuilder sb = new StringBuilder(data[row].Length + 10);
 
+                while (pointList.Count > 0)
+                {
+                    pointList = [.. pointList.OrderByDescending(x => Dist(currentLetter, x))];
+                    var nextLetter = pointList.First();
+                    while (pointList.Count > 0 && pointList.First() == nextLetter)
+                    {
+                        sb.Append(nextLetter);
+                        pointList.RemoveAt(0);
+                    }
+                    currentLetter = nextLetter;
+                }
 
-            Console.WriteLine($"Answer is {sum}");
+                Part1(sb.ToString());
+            }
         }
 
     }
