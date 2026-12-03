@@ -13,42 +13,183 @@ namespace aoc2026
     {
         public void Part1()
         {
-            var data = File.ReadAllLines(@"data\day3.txt");
-
+            var testData = new[]{
+new[]{
+"#...#",
+".....",
+".....",
+".....",
+"#...#",
+},
+new[]{
+".#..#",
+".....",
+".....",
+".#..#",
+".....",
+},
+new[]{
+".....",
+".....",
+".##..",
+".##..",
+".....",
+},
+new[]{
+"#.###",
+".##.#",
+"##.##",
+".#.#.",
+".##.#",
+},
+new[]{
+"#..#",
+".##.",
+".##.",
+"#..#",
+},
+new[]{
+"#...#",
+".....",
+"..#.#",
+".....",
+"#.#.#",
+},
+new[]{
+"#...#..",
+".......",
+"..#...#",
+".......",
+"#...#..",
+".......",
+"..#...#",
+},
+new[]{
+".##..",
+".##.#",
+".....",
+"#.##.",
+"..##.",
+},
+new[]{
+"#.#.#",
+".....",
+"#.#.#",
+".....",
+"#.#.#",
+},
+new[]{
+"#####",
+"#####",
+"#####",
+"#####",
+"#####",
+}
+};
             /*
-            data = new[]
+            foreach (var test in testData)
             {
-                "987654321111111",
-                "811111111111119",
-                "234234234234278",
-                "818181911112111",
-            };
+                var map = test.Select(row => row.ToArray()).ToArray();
+                long count = 0;
+                for (var row = 0; row < map.Length - 1; row++)
+                {
+                    for (var col = 0; col < map[row].Length - 1; col++)
+                    {
+                        if (map[row][col] == '#')
+                        {
+                            for (int i = col + 1; i < map[row].Length; i++)
+                            {
+                                if (map[row][i] == '#')
+                                {
+                                    // Candidate for a square, check if the other two corners are also '#'
+                                    if (row + (i - col) < map.Length && map[row + (i - col)][col] == '#' && map[row + (i - col)][i] == '#')
+                                    {
+                                        count++;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+                Console.WriteLine($"Answer is {count}");
+            }
             */
 
-            long sum = 0;
+            var data = File.ReadAllLines(@"data\day3.txt");
 
 
-            Console.WriteLine($"Answer is {sum}");
+
+            var map = data.Select(row => row.ToArray()).ToArray();
+
+            long count = 0;
+
+            for (var row = 0; row < map.Length - 1; row++)
+            {
+                for (var col = 0; col < map[row].Length - 1; col++)
+                {
+                    if (map[row][col] == '#')
+                    {
+                        for (int i = col + 1; i < map[row].Length; i++)
+                        {
+                            if (map[row][i] == '#')
+                            {
+                                // Candidate for a rectangle, check if the other two corners are also '#'
+                                    // Candidate for a square, check if the other two corners are also '#'
+                                    if (row + (i - col) < map.Length && map[row + (i - col)][col] == '#' && map[row + (i - col)][i] == '#')
+                                    {
+                                        count++;
+                                    }
+                            }
+                        }
+                    }
+                }
+            }
+
+            Console.WriteLine($"Answer is {count}");
         }
 
         public void Part2()
         {
             var data = File.ReadAllLines(@"data\day3.txt");
 
-            /*
-            data = new[]
+            var map = data.Select(row => row.ToArray()).ToArray();
+
+            long count = 0;
+
+            for (var row = 0; row < map.Length; row++)
             {
-                "987654321111111",
-                "811111111111119",
-                "234234234234278",
-                "818181911112111",
-            };
-            */
+                for (var col = 0; col < map[row].Length; col++)
+                {
+                    if (map[row][col] == '#')
+                    {
+                        for (int i = 0; i < map.Length; i++)
+                        {
+                            for (int j = 0; j < map[i].Length; j++)
+                            {
+                                if ((i != row) && (j != col) && (map[i][j] == '#'))
+                                {
+                                    var yd = Math.Abs(i - row);
+                                    var xd = Math.Abs(j - col);
 
-            long sum = 0;
+                                    count += CheckTilted(map, col, row, xd, yd);
+                                }
+                            }
+                        }
+                    }
+                }
+            }
 
+            Console.WriteLine($"Answer is {count}");
+        }
 
-            Console.WriteLine($"Answer is {sum}");
+        private bool IsInside(char[][] map, int col, int row)
+        {
+            return (row >= 0) && (row < map.Length) && (col >= 0) && (col < map[row].Length);
+        }
+
+        private long CheckTilted(char[][] map, int col, int row, int xd, int yd)
+        {
+
         }
 
     }
