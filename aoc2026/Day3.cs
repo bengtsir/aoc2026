@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Drawing;
 using System.IO;
 using System.Linq;
 using System.Text;
@@ -150,6 +151,73 @@ new[]{
 
         public void Part2()
         {
+            var testData = new[]{
+new[]{
+"#...#",
+".....",
+".....",
+".....",
+"#...#",
+},
+new[]{
+".#...",
+"....#",
+".....",
+"#....",
+"...#.",
+},
+new[]{
+"..#..",
+".....",
+"#...#",
+".....",
+"..#..",
+},
+new[]{
+"....#..",
+".......",
+"#......",
+".......",
+"......#",
+".......",
+"..#....",
+},
+new[]{
+"#..#..#",
+".......",
+".......",
+"#..#..#",
+".......",
+".......",
+"#..#..#",
+},
+new[]{
+"..#....",
+"....#..",
+".#....#",
+"...#...",
+"#....#.",
+"..#....",
+"....#..",
+},
+new[]{
+"#.###",
+".##.#",
+"##.##",
+".#.#.",
+".##.#",
+},
+new[]{
+"#######",
+"#######",
+"#######",
+"#######",
+"#######",
+"#######",
+"#######",
+}
+}
+;
             var data = File.ReadAllLines(@"data\day3.txt");
 
             var map = data.Select(row => row.ToArray()).ToArray();
@@ -162,16 +230,35 @@ new[]{
                 {
                     if (map[row][col] == '#')
                     {
-                        for (int i = 0; i < map.Length; i++)
+                        // Search only in bottom right quadrant to avoid double counting
+                        for (int i = row; i < map.Length; i++)
                         {
-                            for (int j = 0; j < map[i].Length; j++)
+                            for (int j = col + 1; j < map[i].Length; j++)
                             {
-                                if ((i != row) && (j != col) && (map[i][j] == '#'))
+                                if (map[i][j] == '#')
                                 {
-                                    var yd = Math.Abs(i - row);
-                                    var xd = Math.Abs(j - col);
+                                    var yd = i - row;
+                                    var xd = j - col;
 
-                                    count += CheckTilted(map, col, row, xd, yd);
+                                    // Point 3
+                                    var yt = row + yd + xd;
+                                    var xt = col + xd - yd;
+
+                                    if (!IsInside(map.Length, map[0].Length, xt, yt) || map[yt][xt] != '#')
+                                    {
+                                        continue;
+                                    }
+
+                                    // Point 4
+                                    yt = row + xd;
+                                    xt = col - yd;
+
+                                    if (!IsInside(map.Length, map[0].Length, xt, yt) || map[yt][xt] != '#')
+                                    {
+                                        continue;
+                                    }
+
+                                    count++;
                                 }
                             }
                         }
@@ -180,17 +267,12 @@ new[]{
             }
 
             Console.WriteLine($"Answer is {count}");
+
         }
 
-        private bool IsInside(char[][] map, int col, int row)
+        private bool IsInside(int mapHeight, int mapWidth, int col, int row)
         {
-            return (row >= 0) && (row < map.Length) && (col >= 0) && (col < map[row].Length);
+            return (row >= 0) && (row < mapHeight) && (col >= 0) && (col < mapWidth);
         }
-
-        private long CheckTilted(char[][] map, int col, int row, int xd, int yd)
-        {
-
-        }
-
     }
 }
