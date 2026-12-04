@@ -9,22 +9,100 @@ namespace aoc2026
 {
     internal class Day4
     {
+        private int MinPeriod(char[] values)
+        {
+            for (int period = 1; period < values.Length; period++)
+            {
+                bool valid = true;
+                for (int ofs = 0; ofs < period; ofs++)
+                {
+                    char c = values[ofs];
+                    int pos = ofs + period;
+                    while (pos < values.Length)
+                    {
+                        if (c != '?' && values[pos] != '?' && c != values[pos])
+                        {
+                            valid = false;
+                            break;
+                        }
+                        if (c == '?')
+                        {
+                            c = values[pos];
+                        }
+                        pos += period;
+                    }
+                }
+                if (valid)
+                {
+                    return period;
+                }
+            }
+            return values.Length;
+        }
+
         public void Part1()
         {
-            var data = ArrayMethods.AddBorder(1, 'X', File.ReadAllLines(@"data\day4.txt")).ToArray();
+            var data = File.ReadAllLines(@"data\day4.txt");
 
-            long count = 0;
+            /*
+            data =
+            [
+                "rgbrgbrgbr",
+                "?rv",
+                "o??v???y",
+                "??bg?v??",
+                "??b?????",
+                "???",
+            ];
+            */
 
-            Console.WriteLine($"Answer is {count}");
+            var values = data.Select(l => l.ToArray()).ToArray();
+
+            long sum = 0;
+
+            for (var i = 0; i < values.Length; i++)
+            {
+                var period = MinPeriod(values[i]);
+                Console.WriteLine($"Sum for {data[i]} is {period}");
+                sum += period;
+            }
+
+            Console.WriteLine($"Answer is {sum}");
         }
 
         public void Part2()
         {
-            var data = ArrayMethods.AddBorder(1, 'X', File.ReadAllLines(@"data\day4.txt")).Select(r => r.Select(c => c).ToArray()).ToArray();
+            var data = File.ReadAllLines(@"data\day4.txt");
 
-            long count = 0;
+            /*
+            data =
+            [
+                "rro??",
+                "?g",
+                "?g???",
+                "??r?????",
+                "??g?",
+                "??",
+                "yy?v?o",
+                "???v",
+                "b?g??",
+                "?y??v?or",
+                "????r?o",
+                "??",
+                "?????",
+                "?r??v?r",
+            ];
+            */
 
-            Console.WriteLine($"Answer is {count}");
+            var values = data.Select(l => l.ToArray()).SelectMany(x => x).ToArray();
+
+            long sum = 0;
+
+            var period = MinPeriod(values);
+            Console.WriteLine($"Sum for {new string(values)} is {period}");
+            sum += period;
+
+            Console.WriteLine($"Answer is {sum}");
         }
 
     }
