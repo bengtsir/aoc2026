@@ -9,6 +9,34 @@ namespace aoc2026
 {
     internal class Day8
     {
+        char[] GetPasswordChars(string seed, int passwordStart, int passwordLength)
+        {
+            var password = new char[(passwordStart + passwordLength) * 2];
+            for (int i = 0; i < password.Length; i++)
+            {
+                if (i < seed.Length)
+                {
+                    password[i] = seed[i];
+                }
+                else
+                {
+                    password[i] = ' ';
+                }
+            }
+            var passLen = seed.Length;
+            int N = 0;
+            while (passLen < passwordStart + passwordLength)
+            {
+                N++;
+                for (int i = 0; i < N; i++)
+                {
+                    password[passLen + N - i - 1] = password[N - 1 + i];
+                }
+                passLen += N;
+            }
+            return password;
+        }
+
         public void Part1()
         {
             var data = File.ReadAllLines(@"data\day8.txt");
@@ -16,36 +44,33 @@ namespace aoc2026
             /*
             data = new[]
             {
-                "162,817,812",
-                "57,618,57",
-                "906,360,560",
-                "592,479,940",
-                "352,342,300",
-                "466,668,158",
-                "542,29,236",
-                "431,825,988",
-                "739,650,466",
-                "52,470,668",
-                "216,146,977",
-                "819,987,18",
-                "117,168,530",
-                "805,96,715",
-                "346,949,466",
-                "970,615,88",
-                "941,993,340",
-                "862,61,35",
-                "984,92,344",
-                "425,690,689",
+                "Seed: abcde",
+                "Password start: 60",
+                "Password length: 8",
             };
             */
 
-            var values = data.Select(r => r.Split((',')).Select(Int64.Parse).ToArray()).ToArray();
+            var values = data.Select(s => s.Split(": ")).ToArray();
 
+            var seed = values[0][1];
+            var passwordStart = int.Parse(values[1][1]);
+            var passwordLength = int.Parse(values[2][1]);
 
-            long sum = 0;
+            var password = GetPasswordChars(seed, passwordStart, passwordLength);
 
+            Console.WriteLine($"Answer is {new string(password.Skip(passwordStart-1).Take(passwordLength).ToArray())}");
+        }
 
-            Console.WriteLine($"Answer is {sum}");
+        private (long, long) GetN(long seedLen, long start, long size)
+        {
+            long N = 0;
+            long passLen = seedLen;
+            while (passLen < start + size)
+            {
+                N++;
+                passLen += N;
+            }
+            return (N, passLen);
         }
 
         public void Part2()
@@ -55,33 +80,48 @@ namespace aoc2026
             /*
             data = new[]
             {
-                "162,817,812",
-                "57,618,57",
-                "906,360,560",
-                "592,479,940",
-                "352,342,300",
-                "466,668,158",
-                "542,29,236",
-                "431,825,988",
-                "739,650,466",
-                "52,470,668",
-                "216,146,977",
-                "819,987,18",
-                "117,168,530",
-                "805,96,715",
-                "346,949,466",
-                "970,615,88",
-                "941,993,340",
-                "862,61,35",
-                "984,92,344",
-                "425,690,689",
+                "Seed: abcde",
+                "Password start: 60",
+                "Password length: 8",
             };
             */
 
-            var values = data.Select(r => r.Split((',')).Select(Int64.Parse).ToArray()).ToArray();
+            var values = data.Select(s => s.Split(": ")).ToArray();
+
+            var seed = values[0][1];
+            var passwordStart = long.Parse(values[1][1]) + 100_000_000_000_000;
+            var passwordLength = long.Parse(values[2][1]);
+
+            // Find N
+            long N = 0;
+            long passLen = 0;
+            (N, passLen) = GetN(seed.Length, passwordStart, passwordLength);
+            bool bReverse = false;
+
+            Console.WriteLine($"passwordStart = {passwordStart} passwordLength = {passwordLength} N = {N} reverse = {bReverse}");
+
+            while (passLen - N < passwordStart && passLen >= passwordStart + passwordLength)
+            {
+                var prevN = N - 1;
+                var prevLen = passLen - N;
+                passwordStart = N + N - (passwordStart - prevLen) - passwordLength;
+                bReverse = !bReverse;
+                (N, passLen) = GetN(seed.Length, passwordStart, passwordLength);
+                Console.WriteLine($"passwordStart = {passwordStart} passwordLength = {passwordLength} N = {N} reverse = {bReverse}");
+            }
+
+            // OK, minimized the problem, now do part 1 again
+
+            var passwordChars = GetPasswordChars(seed, (int)passwordStart, (int)passwordLength);
+
+            var password = new string(passwordChars.Skip((int)passwordStart - (bReverse ? 0 : 1)).Take((int)passwordLength).ToArray());
+            if (bReverse)
+            {
+                password = new string(password.Reverse().ToArray());
+            }
 
 
-            Console.WriteLine($"Answer is above.");
+            Console.WriteLine($"Answer is {password}");
         }
 
     }
